@@ -17,9 +17,9 @@
   {%- if page.description -%}
     {{ page.description }}
   {%- elif page.summary | string -%}
-    {{ page.summary | striptags | truncate(length=200) }}
+    {{ social::strip_photo_info(html=page.summary) | striptags | trim | truncate(length=200) }}
   {%- elif page.content -%}
-    {{ page.content | striptags | truncate(length=200) }}
+    {{ social::strip_photo_info(html=page.content) | striptags | trim | truncate(length=200) }}
   {%- else -%}
     {{ config.description }}
   {%- endif -%}
@@ -65,3 +65,15 @@
 {%- else -%}{{ config.description }}{%- endif -%}
 {%- endif -%}
 {% endmacro og_title %}
+
+{#- Drop the image shortcode's photo info button and EXIF box so it doesn't leak into descriptions -#}
+{% macro strip_photo_info(html) %}
+{%- set end = "</span></span></span>" -%}
+{%- set parts = html | split(pat='<button type="button" class="xi"') -%}
+{%- set_global out = parts | first -%}
+{%- for p in parts | slice(start=1) -%}
+{%- set rest = p | split(pat=end) | slice(start=1) | join(sep=end) -%}
+{%- set_global out = out ~ " " ~ rest -%}
+{%- endfor -%}
+{{ out | safe }}
+{%- endmacro strip_photo_info %}
